@@ -1,0 +1,987 @@
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotics Group Assignment Website</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            indigo: '#4f46ef',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+     .bg-grid {
+       background-size: 32px 32px;
+       background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+     }
+     .dark .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+     }
+
+     .page-section {
+       display: none;
+       animation: fadeIn 0.3s ease-out;
+     }
+     .page-section.active {
+       display: block;
+     }
+     @keyframes fadeIn {
+       from { opacity: 0; transform: translateY(8px); }
+       to { opacity: 1; transform: translateY(0); }
+     }
+     input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+     input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+     .dark input[type="range"]::-webkit-slider-thumb {
+       background: #06b6d4;
+       border-color: #0f172a;
+       box-shadow: 0 2px 8px rgba(6, 182, 212, 0.5);
+     }
+     input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+     }
+     .matrix-bracket {
+       position: relative;
+       display: inline-grid;
+       grid-template-columns: repeat(2, minmax(56px, auto));
+       gap: 0.4rem 0.9rem;
+       padding: 0.55rem 0.9rem;
+       border-left: 2.5px solid currentColor;
+       border-right: 2.5px solid currentColor;
+       border-radius: 6px;
+    }
+     .vector-bracket {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: minmax(48px, auto);
+      gap: 0.4rem;
+      padding: 0.55rem 0.75rem;
+      border-left: 2.5px solid currentColor;
+      border-right: 2.5px solid currentColor;
+      border-radius: 6px;
+    }
+
+    /* Responsive canvas container */
+     canvas, #armCanvas, #rotationCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    </style>
+    </head>
+        <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased bg-grid min-h-screen flex flex-col transition-colors duration-200">
+            <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                  <div class="flex items-center gap-2">
+                    <button id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-700 transition-colors">
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+                <!--Home page-->
+                <section id="page-home" class="page-section active space-y-12">
+                    <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/20 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-10 lg:p-12">
+                        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/10 dark:bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+                        <div class="relative grid lg:grid-cols-12 gap-8 items-center">
+                            <div class="lg:col-span-7 space-y-6">
+                                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">Understanding Rotation in Robotics:
+                                    <span class="bg-gradient-to-r from-indigo-600 to-cyan-500 bg-clip-text text-transparent"> From Matrices to Motion</span>
+                                </h1>
+                                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">An interactive learning hub that explores how robots represent orientation, transform coordinate frames using rotation matrices <span class="font-mono font-semibold text-indigo-600 dark:text-cyan-400">R(0)</span>, and execute precise multi-link arm poses.</p>
+                                <div class="flex flex-wrap gap-3 pt-2">
+                                    <button onclick="showPage('interactive-page')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2"><span>Launch Interactive Playground</span>
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                        </svg>
+                                    </button>
+                                    <button onclick="showPage('videos-page')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all">Watch Videos</button>
+                                    <button onclick="showPage('reflection-page')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all">Acknowledgement and Reflections</button>
+                                </div>
+                            </div>
+
+                            <!--Learning Objectives-->
+                            <div class="space-y-5">
+                               <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                                <div>
+                                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Learning Objectives</h2>
+                                </div>
+                                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Course: Robotics System Development (UPM)</span>
+                               </div>
+                               <div class="grid md:grid-cols-3 gap-5">
+                                  <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-cyan-700 transition colors">
+                                    <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold mb-4">01</div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Visualize 2D Rotation Matrices</h3>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Build geometric intuition for <span class="font-mono">R(0)</span> by interactively observing how sin and cos entries rotate unit basis vectors without distorting lengths or angles.</p>
+                                  </div>
+                                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-cyan-700 transition colors">
+                                    <div class="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold mb-4">02</div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Bridge Theory and Practical in Arm Kinematics</h3>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Connect abstract linear algebra to real-world robotic arms by chaining joint rotations (<span class="font-mono">θ₁, θ₂</span>) to compute end-effector positions via forward kinematics.</p>
+                                  </div>
+                                  <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-cyan-700 transition colors">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">03</div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Teach Diverse Audiences</h3>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Adapt technical robotics concepts using tailored videos, analogies, and interactive demos suited for high schoolers, junior learners, and undergraduate/professionals</p>
+                                  </div>
+                               </div>
+                            </div>
+
+                            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 lg:p-10 space-y-6">
+                                <div class="max-w-3xl space-y-3">
+                                   <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Why do Robots Need Rotation Matrices?</h2>
+                                   <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Every robot operates with multiple coordinate frames. One is attaches to the world (floor), one is on the robot's base, and others are on each of the robot's joint, camera, or end effector. To know where a sensor of the robot is pointing to or where an end effector must twist to pick up an object, robots orient their positon using <strong>orthogonal rotation matrixes</strong>.</p>
+                                </div>
+
+                                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                                        <h4 class="font-bold text-sm text-indigo-700 dark:text-cyan-400 mb-1">Orthogonal Transform</h4>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Satisfies <span class="font-mono">RᵀR = I</span> and <span class="font-mono">det(R) = +1</span>. This guarantees distances and angles are preserved with zero stretching or mirroring.</p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                                        <h4 class="font-bold text-sm text-indigo-700 dark:text-cyan-400 mb-1">Robotic Arms</h4>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Chains individual joint rotations <span class="font-mono">R₁·R₂·...·Rₙ</span> to calculate the exact position and tilt of the end-effector.</p>
+                                    </div>
+                                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                                        <h4 class="font-bold text-sm text-indigo-700 dark:text-cyan-400 mb-1">Drones (Roll-Pitch-Yaw)</h4>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Combines 3D rotations of the X, Y, and Z axes of quadcopters so it can stabilize against wind and tilt smoothly when flying forward.</p>
+                                    </div>
+                                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                                        <h4 class="font-bold text-sm text-indigo-700 dark:text-cyan-400 mb-1">Autonomous Navigation</h4>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Maps LiDAR and camera readings from the moving vehicle's local frame back into a shared global map frame.</p>
+                                    </div> 
+                                </div>
+                            </div>
+
+                            <!--Team Members-->
+                            <div class="space-y-5">
+                                <div>
+                                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Meet the Team</h2>
+                                </div>
+                                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center shadow-sm">
+                                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white font-bold text-xl flex items-center justify-center mb-3 shadow-md">KJ</div>
+                                        <h3 class="font-bold text-slate-900 dark:text-white">Kisharini Jeeva Nathan</h3>
+                                        <span class="text-xs font-medium text-indigo-500 dark:text-cyan-400 mt-0.5">Interactive Simulation and Website Development</span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Designed and developed the Single Page Application (SPA) architecture of the website, 2D rotation matrix visualizer, and 2-link arm simulator.</p>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center shadow-sm">
+                                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-indigo-600 text-white font-bold text-xl flex items-center justify-center mb-3 shadow-md">NN</div>
+                                        <h3 class="font-bold text-slate-900 dark:text-white">Nuril Nuha binti Ismail</h3>
+                                        <span class="text-xs font-medium text-indigo-500 dark:text-cyan-400 mt-0.5">Junior Learners' Video Production</span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Creating and editing the video to teach junior learners about rotation.</p>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center shadow-sm">
+                                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white font-bold text-xl flex items-center justify-center mb-3 shadow-md">YS</div>
+                                        <h3 class="font-bold text-slate-900 dark:text-white">Yuvitha Suresh</h3>
+                                        <span class="text-xs font-medium text-indigo-500 dark:text-cyan-400 mt-0.5">High Schoolers' Video Production</span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Creating and editing the video to teach high/secondary school students about rotation.</p>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center shadow-sm">
+                                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-500 text-white font-bold text-xl flex items-center justify-center mb-3 shadow-md">ST</div>
+                                        <h3 class="font-bold text-slate-900 dark:text-white">Samantha Tiong Cher Rynn</h3>
+                                        <span class="text-xs font-medium text-indigo-500 dark:text-cyan-400 mt-0.5">Undergraduate/Professionals' Video Production</span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Creating and editing the video to teach undergraduate students or working professionals about rotation.</p>
+                                    </div>
+                                </div>
+                            </div>
+                         </section>
+                      </section>
+
+                         <!--Video Page-->
+                         <section id="videos-page" class="page-section space-y-8">
+                            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                                <div>
+                                    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Videos</h1>
+                                    <button type="button" onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-800 transition-colors">Back</button>
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
+                                <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_1.mp4', '1. Title', 'Junior Learners')">
+                                      <svg viewBox="0 0 640 360" class="w-full h-full">
+                                        <defs>
+                                         <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
+                                           <stop offset="0%" stop-color="#1e1b4b" />
+                                           <stop offset="100%" stop-color="#0e7490" />
+                                         </linearGradient>
+                                        </defs>
+                                        <rect width="640" height="360" fill="url(#vidGrad1)" />
+                                         <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+                                          <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+                                          <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+                                        </g>
+                                         <circle cx="320" cy="180" r="88" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="10 8" opacity="0.7" />
+                                           <line x1="320" y1="180" x2="405" y2="180" stroke="#94a3b8" stroke-width="4" />
+                                           <line x1="320" y1="180" x2="380" y2="115" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+                                         <circle cx="320" cy="180" r="8" fill="#ffffff" />
+                                     </svg>
+                                     <div class="absolute inset-0 bg-slate-950/30 group-hover:bg-slate-950/15 transition-colors flex items-center justify-center">
+                                        <div class="w-16 h-16 rounded-full bg-white/95 text-indigo-600 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                                            <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                     </div>
+                                    </div>
+                                    <div class="p-6 flex-1 flex flex-col gap-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Junior Learners (Ages 13-15)</span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
+                                        <button onclick="openVideoModal('videos/video_1.mp4', '1. title', 'Junior Learners')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
+                                    </div>
+                                </article>
+
+                                <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_2.mp4', '2. Title', 'High Schoolers')">
+                                      <svg viewBox="0 0 640 360" class="w-full h-full">
+                                        <defs>
+                                         <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
+                                           <stop offset="0%" stop-color="#1e1b4b" />
+                                           <stop offset="100%" stop-color="#0e7490" />
+                                         </linearGradient>
+                                        </defs>
+                                        <rect width="640" height="360" fill="url(#vidGrad1)" />
+                                         <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+                                          <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+                                          <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+                                        </g>
+                                         <circle cx="320" cy="180" r="88" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="10 8" opacity="0.7" />
+                                           <line x1="320" y1="180" x2="405" y2="180" stroke="#94a3b8" stroke-width="4" />
+                                           <line x1="320" y1="180" x2="380" y2="115" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+                                         <circle cx="320" cy="180" r="8" fill="#ffffff" />
+                                     </svg>
+                                     <div class="absolute inset-0 bg-slate-950/30 group-hover:bg-slate-950/15 transition-colors flex items-center justify-center">
+                                        <div class="w-16 h-16 rounded-full bg-white/95 text-indigo-600 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                                            <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                     </div>
+                                    </div>
+                                    <div class="p-6 flex-1 flex flex-col gap-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">High Schoolers</span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
+                                        <button onclick="openVideoModal('videos/video_2.mp4', '2. title', 'High Schoolers')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
+                                    </div>
+                                </article>
+
+                                <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_3.mp4', '3. Title', 'Undergraduates/Professionals')">
+                                      <svg viewBox="0 0 640 360" class="w-full h-full">
+                                        <defs>
+                                         <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
+                                           <stop offset="0%" stop-color="#1e1b4b" />
+                                           <stop offset="100%" stop-color="#0e7490" />
+                                         </linearGradient>
+                                        </defs>
+                                        <rect width="640" height="360" fill="url(#vidGrad1)" />
+                                         <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+                                          <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+                                          <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+                                        </g>
+                                         <circle cx="320" cy="180" r="88" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="10 8" opacity="0.7" />
+                                           <line x1="320" y1="180" x2="405" y2="180" stroke="#94a3b8" stroke-width="4" />
+                                           <line x1="320" y1="180" x2="380" y2="115" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+                                         <circle cx="320" cy="180" r="8" fill="#ffffff" />
+                                     </svg>
+                                     <div class="absolute inset-0 bg-slate-950/30 group-hover:bg-slate-950/15 transition-colors flex items-center justify-center">
+                                        <div class="w-16 h-16 rounded-full bg-white/95 text-indigo-600 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                                            <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                     </div>
+                                    </div>
+                                    <div class="p-6 flex-1 flex flex-col gap-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Undergraduates / Professionals</span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
+                                        <button onclick="openVideoModal('videos/video_3.mp4', '3. title', 'Undergraduates/Professionals')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
+                                    </div>
+                                </article>
+                            </div>
+                         </section>
+
+                         <!--Interactive Learning Page-->
+                         <section id="interactive-page" class="page-section space-y-8">
+                            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                                <div>
+                                    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Interactive Learning Playground</h1>
+                                    <p class="text-slate-600 dark:text-slate-300 mt-1">Experiment with live rotation matrices and a 2-link planar robot arm.</p>
+                                    <button type="button" onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-800 transition-colors">Back</button>
+                                </div>
+
+                                <div class="inline-flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+                                    <button id="tab-matrix" onclick="switchLabTab('matrix')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">2D Rotation Matrix</button>
+                                    <button id="tab-arm" onclick="switchLabTab('arm')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">2-Link Robot Arm</button>
+                                </div>
+                            </div>
+
+                            <!--Tab to access 2D Vector and rotation matrix visualizer-->
+                            <div id="lab-matrix" class="space-y-6">
+                                <div class="grid lg:grid-cols-12 gap-6 items-start">
+                                    <!--Canvas-->
+                                    <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                                        <div class="flex items-center justify-between mb-3 px-1">
+                                            <div class="flex items-center gap-3 text-xs font-medium">
+                                                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-slate-400 inline-block"></span> Original (x, y)</span>
+                                                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-indigo-600 dark:bg-cyan-400 rounded inline-block"></span>Rotated (x', y')</span>
+                                            </div>
+                                        </div>
+                                        <div class="aspect-square h-80 sm:h-96 w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                                            <canvas id="rotationCanvas"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!--Controls and Live Matrix Panel-->
+                                    <div class="lg:col-span-5 space-y-5">
+                                        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-sm">
+                                            <div class="space-y-2">
+                                                <div class="flex items-center justify-between">
+                                                    <label for="angleSlider" class="text-sm font-bold text-slate-900 dark:text-white">Rotation Angle (θ)</label>
+                                                    <span id="angleDisplay" class="font-mono text-lg font-bold text-indigo-600 dark:text-cyan-400">45° (0.79 rad)</span>
+                                                </div>
+                                                <input id="angleSlider" type="range" min="0" max="360" value="45" class="w-full bg-slate-200 dark:bg-slate-700" oninput="updateRotationSim()"/>
+                                                <div class="flex flex-wrap gap-2 pt-1">
+                                                    <button onclick="setAngle(0)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-700 dark:text-slate-200 transition-colors">0°</button>
+                                                    <button onclick="setAngle(45)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-700 dark:text-slate-200 transition-colors">45°</button>
+                                                    <button onclick="setAngle(90)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-700 dark:text-slate-200 transition-colors">90°</button>
+                                                    <button onclick="setAngle(180)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-700 dark:text-slate-200 transition-colors">180°</button>
+                                                    <button onclick="setAngle(270)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-700 dark:text-slate-200 transition-colors">270°</button>
+                                                </div>
+                                                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                                                    <label class="text-sm font-bold text-slate-900 dark:text-white block">Input Vector (x, y)</label>
+                                                    <div class="grid grid-cols-2 gap-3">
+                                                        <div>
+                                                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">x</span>
+                                                            <input id="vectorX" type="number" step="0.5" min="-4" max="4" value="3" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-sm focus:ring-2 focus:ring-indigo-500 outline-none" oninput="updateRotationSim()"/>
+                                                        </div>
+                                                        <div>
+                                                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">y</span>
+                                                            <input id="vectorY" type="number" step="0.5" min="-4" max="4" value="1" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-sm focus:ring-2 focus:ring-indigo-500 outline-none" oninput="updateRotationSim()"/>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex flex-wrap gap-2 pt-1">
+                                                       <button onclick="setVector(3, 0)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600">(3, 0)</button>
+                                                       <button onclick="setVector(0, 3)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600">(0, 3)</button>
+                                                       <button onclick="setVector(3, 1)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600">(3, 1)</button>
+                                                       <button onclick="setVector(2, 2)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600">(2, 2)</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!--Live Matrix Display-->
+                                            <div class="rounded-3xl bg-slate-900 text-slate-100 p-6 space-y-4 shadow-lg border border-slate-800">
+                                                <div class="flex items-center justify-between">
+                                                    <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider font-mono">Live Matrix Multiplication Board</h3>
+                                                    <span class="text-[11px] font-mono text-slate-400">R(θ)·v = v'</span>
+                                                </div>
+                                                <div class="flex items-center justify-center gap-2 sm:gap-3 font-mono text-sm overflow-x-auto py-2">
+                                                 <div class="matrix-bracket text-indigo-300 text-center">
+                                                  <span id="m00">0.71</span>
+                                                  <span id="m01">-0.71</span>
+                                                  <span id="m10">0.71</span>
+                                                  <span id="m11">0.71</span>
+                                                </div>
+                                                <span class="text-slate-400 font-bold">·</span>
+                                                <div class="vector-bracket text-slate-200 text-center">
+                                                  <span id="vxDisp">3.00</span>
+                                                  <span id="vyDisp">1.00</span>
+                                                </div>
+                                                <span class="text-slate-400 font-bold">=</span>
+                                                <div class="vector-bracket text-cyan-300 font-bold text-center">
+                                                  <span id="rxDisp">1.41</span>
+                                                  <span id="ryDisp">2.83</span>
+                                               </div>
+                                             </div>
+                                            
+                                             <div class="pt-3 border-t border-slate-800 text-xs font-mono space-y-1.5 text-slate-300">
+                                                <p id="eqX">x' = (0.71 x 3.00) + (-0.71 x 1.00) = 1.41</p>
+                                                <p id="eqY">y' = (0.71 x 3.00) + (0.71 x 1.00) = 2.83</p>
+                                                <p class="pt-1 text-emerald-400" id="magCheck">Vector length: |v| = 3.16  |  |v'| = 3.16 ✓</p>
+                                             </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid md:grid-cols-3 gap-4">
+                                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                            <h4 class="font-bold text-sm text-indigo-600 dark:text-cyan-400 mb-1.5">Columns = Rotated Axes</h4>
+                                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">The first column <span class="font-mono">[cos θ, sin θ]ᵀ</span> shows where the X-axis unit vector lands after rotation. The second column <span class="font-mono">[-sin θ, cos θ]ᵀ</span> shows where the Y-axis unit vector lands.</p>
+                                        </div>
+                                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                           <h4 class="font-bold text-sm text-indigo-600 dark:text-cyan-400 mb-1.5">Length Preservation</h4>
+                                           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                              Notice that <span class="font-mono">|v|</span> and <span class="font-mono">|v'|</span> are always the same. Because rotation matrices are orthogonal, they only change the direction, never the size.
+                                           </p>
+                                        </div>
+                                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                          <h4 class="font-bold text-sm text-indigo-600 dark:text-cyan-400 mb-1.5">Easy Inverse</h4>
+                                          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                             To undo a rotation by <span class="font-mono">θ</span>, a robot doesn't need an expensive matrix inversion. It takes the transpose <span class="font-mono">R(θ)ᵀ = R(-θ) where the angle will become negative and the negative angle is used to calculate the inverse matrix using the values of the original rotation matrix.</span>.
+                                          </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+
+                                <!--Section to display 2-link planar robot arm simulator-->
+                                <div id="arm" class="space-y-6">
+                                    <div class="grid lg:grid-cols-12 gap-6 items-start">
+                                        <!--Canvas for Robot Arm-->
+                                        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                                            <div class="flex items-center justify-between mb-3 px-1">
+                                                <span class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">Link Lengths: L₁ = 120cm, L₂ = 95cm</span>
+                                                <span id="armBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold">End Effector Ready</span>
+                                            </div>
+                                            <div class="relative w-full h-80 sm:h-96 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 overflow-hidden"><canvas id="armCanvas"></canvas></div>
+                                        </div>
+
+                                        <!--Arm Controls and Forward Kinematics-->
+                                        <div class="lg:col-span-5 space-y-5">
+                                            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-sm">
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center justify-between">
+                                                        <label for="theta1Slider" class="text-sm font-bold text-slate-900 dark:text-white">Shoulder Joint (θ₁)</label>
+                                                        <span id="theta1Disp" class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">40°</span>
+                                                    </div>
+                                                    <input id="theta1Slider" type="range" min="-180" max="180" value="40" class="w-full bg-slate-200 dark:bg-slate-700" oninput="updateArmSim()"/>
+                                                </div>
+
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center justify-between">
+                                                        <label for="theta2Slider" class="text-sm font-bold text-slate-900 dark:text-white">Elbow Joint (θ₂)</label>
+                                                        <span id="theta2Disp" class="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400">35°</span>
+                                                    </div>
+                                                    <input id="theta2Slider" type="range" min="-150" max="150" value="35" class="w-full bg-slate-200 dark:bg-slate-700" oninput="updateArmSim()"/>
+                                                </div>
+
+                                                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                                                    <span class="text-sm font-bold text-slate-900 dark:text-white block">Quick Pose Presets</span>
+                                                      <div class="grid grid-cols-2 gap-2">
+                                                       <button onclick="setArmPose(0, 0)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-800 dark:text-slate-100 transition-colors">Home (0°, 0°)</button>
+                                                       <button onclick="setArmPose(75, 15)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-800 dark:text-slate-100 transition-colors">Reach Up (75°, 15°)</button>
+                                                       <button onclick="setArmPose(15, -55)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-800 dark:text-slate-100 transition-colors">Pick Pose (15°, -55°)</button>
+                                                       <button onclick="setArmPose(110, -135)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-cyan-950 text-slate-800 dark:text-slate-100 transition-colors">Folded (110°, -135°)</button>
+                                                      </div>
+                                                </div>
+                                            </div>
+
+                                            <!--Live Forward Kinematics Output-->
+                                            <div class="rounded-3xl bg-slate-900 text-slate-100 p-6 space-y-3 border border-slate-800 shadow-lg font-mono text-xs">
+                                                <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">Forward Kinematics Output</h3>
+                                                <p class="text-slate-300">x = L₁cos(θ₁) + L₂cos(θ₁ + θ₂)</p>
+                                                <p class="text-slate-300">y = L₁sin(θ₁) + L₂sin(θ₁ + θ₂)</p>
+                                                <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-3 text-sm">
+                                                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                                        <span class="block text-[11px] text-slate-400">End-Effector X</span>
+                                                        <span id="eeX" class="text-lg font-bold text-indigo-300">116.5cm</span>
+                                                    </div>
+                                                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                                        <span class="block text-[11px] text-slate-400">End-Effector Y</span>
+                                                        <span id="eeY" class="text-lg font-bold text-cyan-300">168.9cm</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                        <h4 class="font-bold text-sm text-indigo-600 dark:text-cyan-400 mb-1.5">How Chaining Rotations Controls a Robot Arm</h4>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                             Notice that the second link's angle relative to the world is <span class="font-mono font-semibold">θ₁ + θ₂</span>. This is because rotating the shoulder joint carries the entire elbow frame along with it. Just like the operation of multiplying rotation matrices <span class="font-mono">R(θ₁)·R(θ₂) = R(θ₁ + θ₂)</span>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                         </section>
+
+                         <!--Reflection / Acknowledgement Page-->
+                         <section id="reflection-page" class="page-section space-y-10">
+                            <div>
+                                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Reflection and Acknowledgements</h1>
+                                <button type="button" onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-800 transition-colors">Back</button>
+                            </div>
+
+                            <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-cyan-600 text-white p-6 sm:p-10 shadow-lg">
+                                <h2 class="text-2xl font-bold mb-3">Purpose of Interactive Learning Approach</h2>
+                                <p class="text-indigo-50 leading-relaxed max-w-3xl text-base sm:text-lg">Rotation matrices are often introduced purely as abstract tables of sin and cos, which can intimidate learners. Our goal is to teach spatial transformations in robotics by pairing textual concepts with intuitive analogies, visual media, and hands-on JavaScript simulations that anyone can explore.</p>
+                            </div>
+
+                             <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-cyan-600 text-white p-6 sm:p-10 shadow-lg">
+                                <h2 class="text-2xl font-bold mb-3">Adapting Communication for Different Audiences</h2>
+                                <p class="text-indigo-50 leading-relaxed max-w-3xl text-base sm:text-lg">Each video consisted of different visual elements to easily capture different audience's attention and increase understanding of the topic according to their comprehension level on the topic.</p>
+                            </div>
+
+                            <div class="grid lg:grid-cols-2 gap-6">
+                                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Acknowledgements</h2>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">We extend our sincere gratitide to our course lecturer, Ts. Dr. Nazleen Syahira binti Mohd Suhaimi for guiding us in our understanding in forward and inverse kinematics that helps in a robot's rotation and encourage the development of an online learning hub that accomodate different types of users that could be used as reference for future projects.</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">We also want to pat each other's back (Kisharini, Samantha, Yuvita, and Nuha). Without our cooperation, we could never have create this educational website and the learning materials with ease and confidence.</p>
+                                </div>
+
+                                <!--Reference-->
+                                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">References</h2>
+                                    <ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        <li class="pl-5 -indent-5">Craig, J. J. (2018). <em>Introduction to robotics: Mechanics and control</em> (4th ed.). Pearson.</li>
+                                        <li class="pl-5 -indent-5">Siciliano, B., Sciavicco, L., Villani, L., & Oriolo, G. (2009). <em>Robotics: Modelling, planning and control</em> (4th ed.). Springer.</li>
+                                        <li class="pl-5 -indent-5">Spong, M. W., Hutchinson, S., & Vidyasagar, M. (2020). <em>Robot modeling and control</em> (2nd ed.). John Wiley & Sons.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                         </section>
+                      </main>
+            <!-- Video Modal Player -->
+            <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="closeVideoModal(event)">
+             <div class="w-full max-w-3xl rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+               <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+               <div>
+                <h3 id="modalTitle" class="text-base font-bold text-white">Video Title</h3>
+                <p id="modalAudience" class="text-xs text-cyan-400">Target Audience</p>
+               </div>
+                <button onclick="closeVideoModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close modal">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+               </div>
+            <div class="aspect-video bg-black flex flex-col items-center justify-center relative">
+              <video id="modalVideoPlayer" controls class="w-full h-full hidden"></video>
+              <div id="modalFallback" class="text-center p-8 space-y-3">
+               <div class="w-14 h-14 rounded-2xl bg-slate-800 text-cyan-400 flex items-center justify-center mx-auto">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+               </div>
+             </div>
+             </div>
+            </div>
+          </div>
+
+          <!--JavaScript part to handle navigation, theme change, videos, and simulations-->
+          <script>
+
+            function navigateTo(pageId) {
+                document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+                const target = document.getElementById('page-' + pageId);
+                if (target) target.classList.add('active');
+
+               window.scrollTo({ top: 0, behavior: 'smooth' });
+               if (pageId === 'interactive-page') {
+                  requestAnimationFrame(() => {
+                    updateRotationSim();
+                    updateArmSim();
+                  })
+               }
+            }
+
+            function toggleTheme() {
+                document.documentElement.classList.toggle('dark');
+                updateRotationSim();
+                updateArmSim();
+            }
+
+            //Tabs
+            function switchLabTab(tab) {
+               const matrixPanel = document.getElementById('lab-matrix');
+               const armPanel = document.getElementById('arm');
+               const tabMatrix = document.getElementById('tab-matrix');
+               const tabArm = document.getElementById('tab-arm');
+
+              const activeClass = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-cyan-400 shadow-sm';
+              const inactiveClass = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+              const isArm = tab === 'arm';
+              matrixPanel?.classList.toggle('hidden', isArm);
+              armPanel?.classList.toggle('hidden', !isArm);
+              if (matrixPanel) matrixPanel.style.display = isArm ? 'none' : '';
+              if (armPanel) armPanel.style.display = isArm ? '' : 'none';
+
+              if (tabMatrix) tabMatrix.className = isArm ? inactiveClass : activeClass;
+              if (tabArm) tabArm.className = isArm ? activeClass : inactiveClass;
+
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (isArm) {
+                        updateArmSim();
+                    } else {
+                        updateRotationSim();
+                    }
+                })
+              })
+            }
+            //To setup the play and pause functions of the videos
+            function openVideoModal(src, title, audience) {
+                const modal = document.getElementById('videoModal');
+                const player = document.getElementById('modalVideoPlayer');
+                const fallback = document.getElementById('modalFallback');
+
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalAudience').textContent = 'Target Audience: ' + audience;
+                document.getElementById('modalPath').textContent = './';
+
+                player.src = src;
+                player.classList.remove('hidden');
+                fallback.classList.add('hidden');
+
+                player.onerror = () => {
+                    player.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                }
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+
+            function closeVideoModal() {
+                const modal = document.getElementById('videoModal');
+                const player = document.getElementById('modalVideoPlayer');
+                player.pause();
+                player.src = '';
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            //To setup the canvas to display the interactive simulations
+            function setupCanvas(canvas) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const width = Math.max(rect.width, 280);
+                const height = Math.max(rect.height, 260);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { ctx, width, height };
+            }
+            
+            function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, dashed = false) {
+               const headLen = 11;
+               const angle = Math.atan2(y2 - y1, x2 - x1);
+               ctx.save();
+               ctx.strokeStyle = color;
+               ctx.fillStyle = color;
+               ctx.lineWidth = lineWidth;
+               ctx.lineCap = 'round';
+               if (dashed) ctx.setLineDash([6, 5]);
+               ctx.beginPath();
+               ctx.moveTo(x1, y1);
+               ctx.lineTo(x2, y2);
+               ctx.stroke();
+               ctx.setLineDash([]);
+               ctx.beginPath();
+               ctx.moveTo(x2, y2);
+               ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+               ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+               ctx.closePath();
+               ctx.fill();
+               ctx.restore();
+            }
+
+            //Setup for 2D Vector and Rotation Matrix Simulation
+            function setAngle(deg) {
+                document.getElementById('angleSlider').value = deg;
+                updateRotationSim();
+            }
+             function setVector(x, y) {
+               document.getElementById('vectorX').value = x;
+               document.getElementById('vectorY').value = y;
+               updateRotationSim();
+            }
+
+            function getNumValue(ids, fallback = 0) {
+                for (const id of ids) {
+                    const el = document.getElementById(id);
+                    if (el && typeof el.value !== 'undefined') {
+                        const n = parseFloat(el.value);
+                        return Number.isNaN(n) ? fallback : n;
+                    }
+                }
+                return fallback;
+            }
+            function updateRotationSim() {
+                const canvas = document.getElementById('rotationCanvas');
+                if (!canvas) return;
+                const isDark = document.documentElement.classList.contains('dark');
+                const deg = parseFloat(document.getElementById('angleSlider').value) || 0;
+                const rad = (deg * Math.PI) / 180;
+                const vectorX = parseFloat(document.getElementById('vectorX').value) || 0;
+                const vectorY = parseFloat(document.getElementById('vectorY').value) || 0;
+                const c = Math.cos(rad);
+                const s = Math.sin(rad);
+                const rotationX = c*vectorX - s*vectorY;
+                const rotationY = s*vectorX + c*vectorY;
+                const fmt = n => (Math.abs(n) < 0.005 ? '0.00' : n.toFixed(2));
+                document.getElementById('angleDisplay').textContent = `${deg}° (${rad.toFixed(2)} rad)`;
+                document.getElementById('m00').textContent = fmt(c);
+                document.getElementById('m01').textContent = fmt(-s);
+                document.getElementById('m10').textContent = fmt(s);
+                document.getElementById('m11').textContent = fmt(c);
+                document.getElementById('vxDisp').textContent = fmt(vectorX);
+                document.getElementById('vyDisp').textContent = fmt(vectorY);
+                document.getElementById('rxDisp').textContent = fmt(rotationX);
+                document.getElementById('ryDisp').textContent = fmt(rotationY);
+                document.getElementById('eqX').textContent = `x' = (${fmt(c)} × ${fmt(vectorX)}) + (${fmt(-s)} × ${fmt(vectorY)}) = ${fmt(rotationX)}`;
+                document.getElementById('eqY').textContent = `y' = (${fmt(s)} × ${fmt(vectorX)}) + (${fmt(c)} × ${fmt(vectorY)}) = ${fmt(rotationY)}`;
+                const marginOriginal = Math.hypot(vectorX, vectorY);
+                const marginRotation = Math.hypot(rotationX, rotationY);
+                document.getElementById('magCheck').textContent = `Vector length: |v| = ${marginOriginal.toFixed(2)}  |  |v'| = ${marginRotation.toFixed(2)} ✓`;
+                const { ctx, width, height } = setupCanvas(canvas);
+                const cx = width / 2;
+                const cy = height / 2;
+                const scale = Math.min(width, height) / 10;
+                ctx.clearRect(0, 0, width, height);
+
+                //Grid lines
+                ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.14)';
+                ctx.lineWidth = 1;
+                for (let i = -5; i <= 5; i++) {
+                  ctx.beginPath();
+                  ctx.moveTo(cx + i * scale, 0);
+                  ctx.lineTo(cx + i * scale, height);
+                  ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(0, cy + i * scale);
+                  ctx.lineTo(width, cy + i * scale);
+                  ctx.stroke();
+                }
+                  ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
+                  ctx.lineWidth = 1.5;
+                  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(width, cy); ctx.stroke();
+                  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, height); ctx.stroke();
+
+                  ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+                  ctx.font = 'bold 12px JetBrains Mono, monospace';
+                  ctx.fillText('X', width - 18, cy - 8);
+                  ctx.fillText('Y', cx + 8, 18);
+                  drawArrow(ctx, cx, cy, cx + c * scale * 2.2, cy - s * scale * 2.2, isDark ? 'rgba(129,140,248,0.45)' : 'rgba(79,70,229,0.35)', 2, true);
+                  drawArrow(ctx, cx, cy, cx - s * scale * 2.2, cy - c * scale * 2.2, isDark ? 'rgba(34,211,238,0.45)' : 'rgba(6,182,212,0.35)', 2, true);
+
+                  if (marginOriginal > 0.1) {
+                    const baseAng = Math.atan2(vectorY, vectorX);
+                    ctx.save();
+                    ctx.strokeStyle = isDark ? 'rgba(34,211,238,0.3)' : 'rgba(79,70,229,0.25)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, marginOriginal * scale, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                    ctx.save();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, Math.min(marginOriginal * scale * 0.45, 48), -baseAng, -(baseAng + rad), true);
+                    ctx.stroke();
+                    ctx.restore();
+                 }
+                drawArrow(ctx, cx, cy, cx + vectorX * scale, cy - vectorY * scale, isDark ? '#94a3b8' : '#64748b', 2.5, true);
+                const mainColor = isDark ? '#22d3ee' : '#4f46e5';
+                drawArrow(ctx, cx, cy, cx + rotationX * scale, cy - rotationY * scale, mainColor, 4, false);
+                ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+                ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+                // Coordinate labels
+                ctx.font = 'bold 12px JetBrains Mono, monospace';
+                ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
+                ctx.fillText(`(${fmt(vectorX)}, ${fmt(vectorY)})`, cx + vectorX * scale + 8, cy - vectorY * scale - 6);
+                ctx.fillStyle = mainColor;
+                ctx.fillText(`(${fmt(rotationX)}, ${fmt(rotationY)})`, cx + rotationX * scale + 8, cy - rotationY * scale + 16);
+            }
+
+            //Setup for 2-Link Planar Robot Arm Simulation
+            function setArmPose(t1, t2) {
+              document.getElementById('theta1Slider').value = t1;
+              document.getElementById('theta2Slider').value = t2;
+              updateArmSim();
+            }
+
+            function updateArmSim() {
+                const canvas = document.getElementById('armCanvas');
+                if (!canvas) return;
+                const isDark = document.documentElement.classList.contains('dark');
+                const t1Deg = parseFloat(document.getElementById('theta1Slider').value) || 0;
+                const t2Deg = parseFloat(document.getElementById('theta2Slider').value) || 0;
+                const t1 = (t1Deg * Math.PI) / 180;
+                const t2 = (t2Deg * Math.PI) / 180;
+                const L1 = 120;
+                const L2 = 95;
+                const x1 = L1 * Math.cos(t1);
+                const y1 = L1 * Math.sin(t1);
+                const x2 = x1 + L2 * Math.cos(t1 + t2);
+                const y2 = y1 + L2 * Math.sin(t1 + t2);
+
+                document.getElementById('theta1Disp').textContent = `${t1Deg}°`;
+                document.getElementById('theta2Disp').textContent = `${t2Deg}°`;
+                document.getElementById('eeX').textContent = `${x2.toFixed(1)} cm`;
+                document.getElementById('eeY').textContent = `${y2.toFixed(1)} cm`;
+
+                const { ctx, width, height } = setupCanvas(canvas);
+                const ox = width * 0.45;
+                const oy = height * 0.65;
+                const scale = Math.min(width, height) / 420;
+                ctx.clearRect(0, 0, width, height);
+                ctx.save();
+                ctx.strokeStyle = isDark ? 'rgba(34,211,238,0.18)' : 'rgba(79,70,229,0.16)';
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(ox, oy, (L1 + L2) * scale, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+                ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, oy);
+                ctx.lineTo(width, oy);
+                ctx.stroke();
+
+                // Joint positions in canvas coordinates
+                const j1x = ox + x1 * scale;
+                const j1y = oy - y1 * scale;
+                const j2x = ox + x2 * scale;
+                const j2y = oy - y2 * scale;
+
+                // Link 1
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = isDark ? '#6366f1' : '#4f46e5';
+                ctx.lineWidth = 14;
+                ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(j1x, j1y); ctx.stroke();
+
+                // Link 2
+                ctx.strokeStyle = isDark ? '#22d3ee' : '#06b6d4';
+                ctx.lineWidth = 11;
+                ctx.beginPath(); ctx.moveTo(j1x, j1y); ctx.lineTo(j2x, j2y); ctx.stroke();
+
+                // Joints
+                [
+                  { x: ox, y: oy, r: 9, fill: isDark ? '#f8fafc' : '#0f172a' },
+                  { x: j1x, y: j1y, r: 7.5, fill: '#f8fafc' },
+                  { x: j2x, y: j2y, r: 7, fill: '#10b981' },
+                ].forEach(pt => {
+                  ctx.fillStyle = pt.fill;
+                  ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+                  ctx.lineWidth = 2.5;
+                  ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                });
+           
+                // Base pedestal
+               ctx.fillStyle = isDark ? '#475569' : '#64748b';
+               ctx.fillRect(ox - 24, oy + 4, 48, 12);
+
+               // End-effector label
+              ctx.font = 'bold 12px JetBrains Mono, monospace';
+              ctx.fillStyle = isDark ? '#34d399' : '#059669';
+              ctx.fillText(`(${x2.toFixed(0)}, ${y2.toFixed(0)})`, j2x + 12, j2y - 10);
+            }
+
+            function showPage(pageId) {
+              document.querySelectorAll('.page-section').forEach(page => {
+              page.style.display = 'none';
+              page.classList.add('hidden');
+            });
+
+            const target = document.getElementById(pageId);
+            if (target) {
+              target.classList.remove('hidden');
+              target.style.display = 'block';
+            } else {
+              console.error(`No element found with id="${pageId}"`);
+            }
+
+            if (pageId === 'interactive-page') {
+              requestAnimationFrame(() => {
+                updateRotationSim();
+                updateArmSim();
+              })
+            }
+          }
+
+          function resizeAndDrawCanvas(canvasId, drawFn) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (typeof drawFn === 'function') {
+            drawFn(ctx, rect.width, rect.height);
+           }
+        }
+
+        function goHome() {
+            if (typeof showPage === 'function') {
+                showPage('page-home');
+            }
+            const home = document.getElementById('page-home');
+            if (home) {
+                home.classList.remove('hidden');
+                home.classList.add('active');
+                home.style.display = 'block';
+            }
+        }
+
+           window.addEventListener('load', () => {
+                navigateTo('home');
+                updateRotationSim();
+                updateArmSim();
+            });
+
+            window.addEventListener('resize', () => {
+                updateRotationSim();
+                updateArmSim();
+            })
+          </script>
+        </body>
+</html>
