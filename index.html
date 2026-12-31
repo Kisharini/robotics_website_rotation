@@ -245,7 +245,7 @@
                             </div>
                             <div class="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
                                 <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
-                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_1.mp4', '1. Title', 'Junior Learners')">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_1.mp4', '1. Rotation for Junior Learners', 'Junior Learners')">
                                       <svg viewBox="0 0 640 360" class="w-full h-full">
                                         <defs>
                                          <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
@@ -273,14 +273,14 @@
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Junior Learners (Ages 13-15)</span>
                                         </div>
-                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
-                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Rotation for Junior Learners</h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1"></p>
                                         <button onclick="openVideoModal('videos/video_1.mp4', '1. title', 'Junior Learners')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
                                     </div>
                                 </article>
 
                                 <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
-                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_2.mp4', '2. Title', 'High Schoolers')">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_2.mp4', '2. Rotation for High Schoolers', 'High Schoolers')">
                                       <svg viewBox="0 0 640 360" class="w-full h-full">
                                         <defs>
                                          <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
@@ -308,14 +308,14 @@
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">High Schoolers</span>
                                         </div>
-                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Rotation for High Schoolers</h3>
                                         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
                                         <button onclick="openVideoModal('videos/video_2.mp4', '2. title', 'High Schoolers')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
                                     </div>
                                 </article>
 
                                 <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
-                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_3.mp4', '3. Title', 'Undergraduates/Professionals')">
+                                    <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_3.mp4', '3. Rotation for Undergraduates/Professionals', 'Undergraduates/Professionals')">
                                       <svg viewBox="0 0 640 360" class="w-full h-full">
                                         <defs>
                                          <linearGradient id="vidGrad1" x1="0" y1="0" x2="1" y2="1">
@@ -343,8 +343,8 @@
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Undergraduates / Professionals</span>
                                         </div>
-                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Title</h3>
-                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">Description</p>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Rotation for Undergraduates/Professionals</h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">This video builds on the same robot-and-charger storyline from the junior and high school editions, lifting 2D planar turns into 3D space. It covers embedding rotation matrices along principal axes, SO(3) orthogonality and invariance proofs, reference frame composition, non-commutative rotation order, and SE(3) homogeneous pose matrices.</p>
                                         <button onclick="openVideoModal('videos/video_3.mp4', '3. title', 'Undergraduates/Professionals')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
                                     </div>
                                 </article>
@@ -663,7 +663,6 @@
 
                 document.getElementById('modalTitle').textContent = title;
                 document.getElementById('modalAudience').textContent = 'Target Audience: ' + audience;
-                document.getElementById('modalPath').textContent = './';
 
                 player.src = src;
                 player.classList.remove('hidden');
