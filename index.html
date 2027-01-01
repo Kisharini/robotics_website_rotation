@@ -112,6 +112,8 @@
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                   <div class="flex items-center gap-2">
+
+                    <!--Section to allow users to change themes between dark and light theme-->
                     <button id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-700 transition-colors">
                         <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
@@ -174,6 +176,7 @@
                                </div>
                             </div>
 
+                            <!--Reasoning behind the chosen topic-->
                             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 lg:p-10 space-y-6">
                                 <div class="max-w-3xl space-y-3">
                                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Why do Robots Need Rotation Matrices?</h2>
@@ -269,6 +272,8 @@
                                         </div>
                                      </div>
                                     </div>
+
+                                    <!--Video 1: Junior Learners-->
                                     <div class="p-6 flex-1 flex flex-col gap-3">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Junior Learners (Ages 13-15)</span>
@@ -304,6 +309,7 @@
                                         </div>
                                      </div>
                                     </div>
+                                    <!--Video for high schoolers-->
                                     <div class="p-6 flex-1 flex flex-col gap-3">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">High Schoolers</span>
@@ -313,7 +319,8 @@
                                         <button onclick="openVideoModal('videos/video_2.mp4', '2. title', 'High Schoolers')" class="mt-2 self-start text-sm font-semibold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"></button>
                                     </div>
                                 </article>
-
+                                
+                                <!--Video 3 for undergraduates/professionals-->
                                 <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
                                     <div class="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onclick="openVideoModal('videos/video_3.mp4', '3. Rotation for Undergraduates/Professionals', 'Undergraduates/Professionals')">
                                       <svg viewBox="0 0 640 360" class="w-full h-full">
@@ -453,6 +460,7 @@
                                         </div>
                                     </div>
 
+                                    <!--Theories that describe the output of the simulation-->
                                     <div class="grid md:grid-cols-3 gap-4">
                                         <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                                             <h4 class="font-bold text-sm text-indigo-600 dark:text-cyan-400 mb-1.5">Columns = Rotated Axes</h4>
@@ -581,6 +589,7 @@
                             </div>
                          </section>
                       </main>
+
             <!-- Video Modal Player -->
             <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="closeVideoModal(event)">
              <div class="w-full max-w-3xl rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
@@ -606,7 +615,7 @@
 
           <!--JavaScript part to handle navigation, theme change, videos, and simulations-->
           <script>
-
+            //Function to navigate to pages
             function navigateTo(pageId) {
                 document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
                 const target = document.getElementById('page-' + pageId);
@@ -621,13 +630,14 @@
                }
             }
 
+            //Function to allow changes to appear when user selects a theme
             function toggleTheme() {
                 document.documentElement.classList.toggle('dark');
                 updateRotationSim();
                 updateArmSim();
             }
 
-            //Tabs
+            //function to allow the display the pages according to the chosen tabs in the interactive page
             function switchLabTab(tab) {
                const matrixPanel = document.getElementById('lab-matrix');
                const armPanel = document.getElementById('arm');
@@ -655,6 +665,7 @@
                 })
               })
             }
+
             //To setup the play and pause functions of the videos
             function openVideoModal(src, title, audience) {
                 const modal = document.getElementById('videoModal');
@@ -676,6 +687,7 @@
               modal.classList.add('flex');
             }
 
+            //Function to pause the video
             function closeVideoModal() {
                 const modal = document.getElementById('videoModal');
                 const player = document.getElementById('modalVideoPlayer');
@@ -698,6 +710,7 @@
                 return { ctx, width, height };
             }
             
+            //Function to draw arrows for the live matrix rotation simulation
             function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, dashed = false) {
                const headLen = 11;
                const angle = Math.atan2(y2 - y1, x2 - x1);
@@ -742,6 +755,8 @@
                 }
                 return fallback;
             }
+
+            //Function to rotate the 2D rotation and also update the matrix
             function updateRotationSim() {
                 const canvas = document.getElementById('rotationCanvas');
                 if (!canvas) return;
@@ -839,6 +854,7 @@
               updateArmSim();
             }
 
+            //Function to allow rotation of the robot arm and update values
             function updateArmSim() {
                 const canvas = document.getElementById('armCanvas');
                 if (!canvas) return;
@@ -918,6 +934,7 @@
               ctx.fillText(`(${x2.toFixed(0)}, ${y2.toFixed(0)})`, j2x + 12, j2y - 10);
             }
 
+            //Function to show pages according to the navigated pages
             function showPage(pageId) {
               document.querySelectorAll('.page-section').forEach(page => {
               page.style.display = 'none';
@@ -959,6 +976,7 @@
            }
         }
 
+        //Function that allows users to go back to the homepage when clicking the back button
         function goHome() {
             if (typeof showPage === 'function') {
                 showPage('page-home');
